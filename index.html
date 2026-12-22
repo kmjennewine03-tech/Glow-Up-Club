@@ -459,13 +459,14 @@
     }
 
     // Default data
-    const DEFAULT_MANTRAS = [
-      "Small daily promises kept to yourself are how confidence is built.",
-      "Soft discipline, sharp standards, and a heart full of gratitude.",
-      "You don't need to be perfect today—just consistent.",
-      "She is clothed with strength and dignity, and laughs without fear of the future.",
-      "Romanticize the routine. The glow up is in the habits nobody sees.",
-      "One workout, one glass of water, one page at a time."
+    const DEFAULT_VERSES = [
+      "Hebrews 12:1 — Shed what slows you down and run your race with perseverance.",
+      "Philippians 4:13 — Draw mental and physical strength through Christ during tough sets or long sessions.",
+      "Galatians 6:9 — Stay consistent with good habits without giving up on the process.",
+      "1 Corinthians 9:24–27 — Treat training with purpose, strictness, and self-control rather than going through the motions.
+",
+      "Hebrews 12:11 — Hard, uncomfortable discipline eventually pays off in real growth.",
+      "1 Corinthians 6:19–20 — Honor God with your body as a temple of the Holy Spirit."
     ];
 
     const STARTER_HABITS = [
@@ -501,10 +502,7 @@
         bestStreak: 0,
         history: {}, // { 'YYYY-MM-DD': { completed: [habit strings], total: n, metric: number } }
         challengeStart: new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10),
-        demoActivity: [
-          { id: 1, text: "Maya cheered you on! \"Keep glowing!\"", time: "2h ago" },
-          { id: 2, text: "Chloe completed 100% of her habits ✨", time: "4h ago" }
-        ]
+        demoActivity: []
       };
     }
 
@@ -849,8 +847,6 @@
       } else {
         const mock = [
           { id: state.userId, name: state.name + " (You)", streak: state.streak, todayPct: myPct, goal: state.goal },
-          { id: 'demo1', name: "Maya", streak: 12, todayPct: 75, goal: "Pilates & Movement" },
-          { id: 'demo2', name: "Chloe", streak: 9, todayPct: 100, goal: "10k Daily Steps" }
         ];
         renderSquadMembers(mock);
         renderSquadActivity(state.demoActivity);
