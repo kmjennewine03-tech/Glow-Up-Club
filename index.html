@@ -88,29 +88,16 @@
       box-shadow: 0 4px 14px rgba(36, 8, 15, 0.35);
     }
 
-    .safe-top {
-      padding-top: max(18px, env(safe-area-inset-top));
-    }
-
-    .safe-bottom {
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-    }
+    .safe-top { padding-top: max(18px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 
     .habit-check {
       transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
+    .habit-check:active { transform: scale(0.95); }
 
-    .habit-check:active {
-      transform: scale(0.95);
-    }
-
-    .nav-btn.active {
-      color: #FDF9F4;
-    }
-
-    .nav-btn {
-      color: rgba(247, 239, 230, 0.55);
-    }
+    .nav-btn.active { color: #FDF9F4; }
+    .nav-btn { color: rgba(247, 239, 230, 0.55); }
   </style>
 </head>
 <body class="antialiased">
@@ -141,7 +128,7 @@
           </select>
         </div>
 
-        <button id="ob-start" class="btn-burgundy w-full rounded-2xl py-3.5 text-sm font-semibold tracking-wide transition active:scale-[0.98]">
+        <button id="ob-start" type="button" class="btn-burgundy w-full rounded-2xl py-3.5 text-sm font-semibold tracking-wide transition active:scale-[0.98]">
           Enter the Club
         </button>
       </div>
@@ -149,7 +136,7 @@
   </div>
 
   <!-- Main App Shell -->
-  <div id="app-shell" class="hidden min-h-screen pb-24">
+  <div id="app-shell" class="min-h-screen pb-24">
     <!-- Top Header -->
     <header class="safe-top px-5 pb-3 max-w-md mx-auto flex items-center justify-between">
       <div>
@@ -157,7 +144,7 @@
         <h1 class="font-serif text-3xl font-bold tracking-tight text-cream-50">Glow Up Club!</h1>
       </div>
       <span id="sync-badge" class="rounded-full border border-cream-200/30 bg-burgundy-800/80 px-3 py-1 text-[11px] font-medium text-cream-100">
-        Local Mode
+        Connecting...
       </span>
     </header>
 
@@ -366,7 +353,32 @@
     </nav>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, addDoc, collection,
+      onSnapshot, query, orderBy, limit, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAmyn9bQtmTadm9z8iPsH7tSCOJlRf_pC0",
+      authDomain: "glow-up-club-bdbda.firebaseapp.com",
+      projectId: "glow-up-club-bdbda",
+      storageBucket: "glow-up-club-bdbda.firebasestorage.app",
+      messagingSenderId: "220289688583",
+      appId: "1:220289688583:web:9749082eb3bd39ddb2f6a2"
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      document.getElementById("sync-badge").textContent = "Live Sync";
+    } catch (e) {
+      document.getElementById("sync-badge").textContent = "Local Mode";
+      console.warn("Firebase init error:", e);
+    }
+
     const STORAGE_KEY = "glow_up_club_v2";
 
     const DEFAULT_VERSES = [
@@ -403,8 +415,7 @@
         streak: 0,
         bestStreak: 0,
         history: {},
-        challengeStart: getTodayKey(),
-        demoActivity: []
+        challengeStart: getTodayKey()
       };
     }
 
@@ -412,8 +423,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        return { ...getDefaultState(), ...parsed, demoActivity: [] };
+        return { ...getDefaultState(), ...JSON.parse(raw) };
       } catch (e) {
         return getDefaultState();
       }
@@ -421,6 +431,10 @@
 
     let state = loadState();
     let trendsChart = null;
+    let liveMembers = [];
+    let liveActivity = [];
+    let unsubMembers = null;
+    let unsubActivity = null;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -455,6 +469,58 @@
       if (streak > state.bestStreak) state.bestStreak = streak;
     }
 
+    async function pushMemberSync() {
+      if (!db || !state.roomCode || !state.onboarded) return;
+      const rec = getTodayRecord();
+      const total = state.habits.length;
+      const done = rec.completed.filter((h) => state.habits.includes(h)).length;
+      const todayPct = total > 0 ? Math.round((done / total) * 100) : 0;
+      try {
+        await setDoc(doc(db, "rooms", state.roomCode, "members", state.userId), {
+          name: state.name || "Member",
+          goal: state.goal || "Glow Up Reset",
+          streak: state.streak || 0,
+          todayPct,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Member sync error:", e);
+      }
+    }
+
+    async function postActivity(text) {
+      if (!db || !state.roomCode || !state.onboarded) return;
+      try {
+        await addDoc(collection(db, "rooms", state.roomCode, "activity"), {
+          text,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.warn("Activity error:", e);
+      }
+    }
+
+    function subscribeToRoom(code) {
+      if (!db || !code) return;
+      if (unsubMembers) unsubMembers();
+      if (unsubActivity) unsubActivity();
+
+      unsubMembers = onSnapshot(collection(db, "rooms", code, "members"), (snap) => {
+        liveMembers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!document.getElementById("view-squad").classList.contains("hidden")) {
+          renderSquad();
+        }
+      });
+
+      const q = query(collection(db, "rooms", code, "activity"), orderBy("createdAt", "desc"), limit(20));
+      unsubActivity = onSnapshot(q, (snap) => {
+        liveActivity = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!document.getElementById("view-squad").classList.contains("hidden")) {
+          renderSquad();
+        }
+      });
+    }
+
     function renderVerse() {
       const el = document.getElementById("verse-text");
       const text = state.customVerse.trim()
@@ -466,9 +532,7 @@
     function renderToday() {
       const now = new Date();
       document.getElementById("today-date").textContent = now.toLocaleDateString("en-US", {
-        weekday: "long",
-        month: "short",
-        day: "numeric"
+        weekday: "long", month: "short", day: "numeric"
       });
       document.getElementById("greeting-name").textContent = "Hey, " + (state.name || "Gorgeous");
       document.getElementById("focus-label").textContent = "Focus: " + state.goal;
@@ -488,8 +552,7 @@
       const circumference = 263.89;
       document.getElementById("progress-ring").style.strokeDashoffset = circumference - (pct / 100) * circumference;
 
-      const metricInput = document.getElementById("metric-input");
-      metricInput.value = rec.metric !== null && rec.metric !== undefined ? rec.metric : "";
+      document.getElementById("metric-input").value = rec.metric !== null && rec.metric !== undefined ? rec.metric : "";
 
       const list = document.getElementById("habits-list");
       list.innerHTML = "";
@@ -509,13 +572,8 @@
           <button type="button" class="habit-del text-xs text-burgundy-700/45 hover:text-burgundy-800 px-1.5" aria-label="Remove habit">✕</button>
         `;
         row.querySelector("span.text-sm").textContent = habit;
-
-        row.querySelector(".habit-toggle").addEventListener("click", () => {
-          toggleHabit(habit);
-        });
-        row.querySelector(".habit-del").addEventListener("click", () => {
-          deleteHabit(idx);
-        });
+        row.querySelector(".habit-toggle").addEventListener("click", () => toggleHabit(habit));
+        row.querySelector(".habit-del").addEventListener("click", () => deleteHabit(idx));
         list.appendChild(row);
       });
     }
@@ -527,6 +585,7 @@
         rec.completed.splice(idx, 1);
       } else {
         rec.completed.push(habit);
+        postActivity((state.name || "A member") + " checked off: " + habit);
         if (typeof confetti === "function") {
           confetti({
             particleCount: 28,
@@ -536,8 +595,10 @@
           });
         }
       }
+      calculateStreak();
       saveState();
       renderToday();
+      pushMemberSync();
     }
 
     function deleteHabit(idx) {
@@ -546,6 +607,7 @@
       rec.completed = rec.completed.filter((h) => h !== removed);
       saveState();
       renderToday();
+      pushMemberSync();
     }
 
     function renderSquad() {
@@ -566,28 +628,38 @@
       const rec = getTodayRecord();
       const myPct = state.habits.length > 0 ? Math.round((rec.completed.length / state.habits.length) * 100) : 0;
 
+      const members = (db && hasRoom && liveMembers.length > 0)
+        ? liveMembers
+        : [{ id: state.userId, name: state.name || "You", streak: state.streak, todayPct: myPct, goal: state.goal }];
+
       const membersEl = document.getElementById("squad-members");
-      membersEl.innerHTML = `
+      membersEl.innerHTML = members.map((m) => `
         <div class="card rounded-2xl p-4 space-y-2">
           <div class="flex items-center justify-between">
             <div>
-              <p class="font-semibold text-sm text-burgundy-900">${escapeHtml(state.name || "You")} (You)</p>
-              <p class="text-[11px] text-burgundy-700/75">${escapeHtml(state.goal)}</p>
+              <p class="font-semibold text-sm text-burgundy-900">${escapeHtml(m.name)}${m.id === state.userId ? " (You)" : ""}</p>
+              <p class="text-[11px] text-burgundy-700/75">${escapeHtml(m.goal || "")}</p>
             </div>
-            <span class="rounded-full bg-burgundy-800/10 px-2.5 py-1 text-xs font-bold text-burgundy-800">${state.streak}d streak</span>
+            <span class="rounded-full bg-burgundy-800/10 px-2.5 py-1 text-xs font-bold text-burgundy-800">${m.streak || 0}d streak</span>
           </div>
           <div class="h-2 w-full rounded-full bg-cream-200 overflow-hidden">
-            <div class="h-full rounded-full bg-burgundy-700" style="width:${myPct}%"></div>
+            <div class="h-full rounded-full bg-burgundy-700" style="width:${m.todayPct || 0}%"></div>
           </div>
         </div>
-      `;
+      `).join("");
 
       const activityEl = document.getElementById("squad-activity");
-      activityEl.innerHTML = `
-        <div class="card rounded-2xl p-4 text-center text-xs text-burgundy-700/80">
-          No squad activity yet. When live sync is connected, check-ins and cheers from your friends will show up here.
-        </div>
-      `;
+      if (db && hasRoom && liveActivity.length > 0) {
+        activityEl.innerHTML = liveActivity.map((a) => `
+          <div class="card rounded-2xl px-4 py-3 text-xs text-burgundy-900">${escapeHtml(a.text)}</div>
+        `).join("");
+      } else {
+        activityEl.innerHTML = `
+          <div class="card rounded-2xl p-4 text-center text-xs text-burgundy-700/80">
+            ${hasRoom ? "No check-ins in " + escapeHtml(state.roomCode) + " yet. Check off a habit to kick it off!" : "Enter a Squad Room Code above to sync live with your friends."}
+          </div>
+        `;
+      }
     }
 
     function renderTrends() {
@@ -654,11 +726,7 @@
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
 
@@ -670,13 +738,15 @@
         document.getElementById("view-onboarding").classList.add("hidden");
         document.getElementById("app-shell").classList.remove("hidden");
         renderToday();
+        if (state.roomCode) {
+          subscribeToRoom(state.roomCode);
+          pushMemberSync();
+        }
       }
     }
 
-    // Event Listeners
     document.getElementById("ob-start").addEventListener("click", () => {
-      const name = document.getElementById("ob-name").value.trim();
-      state.name = name || "Kaitlyn";
+      state.name = document.getElementById("ob-name").value.trim() || "Kaitlyn";
       state.goal = document.getElementById("ob-goal").value;
       state.onboarded = true;
       state.challengeStart = getTodayKey();
@@ -699,6 +769,7 @@
       input.value = "";
       saveState();
       renderToday();
+      pushMemberSync();
     });
 
     document.getElementById("btn-log-metric").addEventListener("click", () => {
@@ -713,10 +784,17 @@
       if (!code) return;
       state.roomCode = code;
       saveState();
+      subscribeToRoom(code);
+      pushMemberSync();
+      postActivity((state.name || "A member") + " joined room " + code + "!");
       renderSquad();
     });
 
     document.getElementById("btn-leave-room").addEventListener("click", () => {
+      if (unsubMembers) unsubMembers();
+      if (unsubActivity) unsubActivity();
+      liveMembers = [];
+      liveActivity = [];
       state.roomCode = "";
       saveState();
       renderSquad();
@@ -727,6 +805,7 @@
       state.goal = document.getElementById("set-goal").value.trim() || state.goal;
       state.customVerse = document.getElementById("set-custom-verse").value.trim();
       saveState();
+      pushMemberSync();
       switchView("today");
     });
 
