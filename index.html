@@ -64,4 +64,685 @@
         radial-gradient(ellipse 16px 11px at 68% 15%, rgba(84, 19, 34, 0.5) 45%, transparent 48%),
         radial-gradient(ellipse 11px 8px at 68% 15%, rgba(36, 8, 15, 0.85) 55%, transparent 58%),
         radial-gradient(ellipse 12px 9px at 42% 52%, rgba(96, 24, 41, 0.5) 45%, transparent 48%),
-        radial-gradient(ellipse 8px 6px at 42% 52%, rgba(36, 8, 15, 0.85) 55%, transparent 58
+        radial-gradient(ellipse 8px 6px at 42% 52%, rgba(36, 8, 15, 0.85) 55%, transparent 58%),
+        radial-gradient(ellipse 15px 10px at 84% 62%, rgba(88, 20, 36, 0.55) 45%, transparent 48%),
+        radial-gradient(ellipse 10px 7px at 84% 62%, rgba(36, 8, 15, 0.85) 55%, transparent 58%),
+        radial-gradient(ellipse 13px 9px at 22% 82%, rgba(90, 21, 37, 0.5) 45%, transparent 48%),
+        radial-gradient(ellipse 9px 6px at 22% 82%, rgba(36, 8, 15, 0.85) 55%, transparent 58%);
+      background-size: 160px 160px;
+      color: #F7EFE6;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #FDF9F4 0%, #F4E9DC 100%);
+      color: #24080F;
+      border: 1px solid rgba(235, 222, 201, 0.9);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-burgundy {
+      background: linear-gradient(135deg, #6E1C2E 0%, #440E1B 100%);
+      color: #FDF9F4;
+      box-shadow: 0 4px 14px rgba(36, 8, 15, 0.35);
+    }
+
+    .safe-top {
+      padding-top: max(18px, env(safe-area-inset-top));
+    }
+
+    .safe-bottom {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .habit-check {
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .habit-check:active {
+      transform: scale(0.95);
+    }
+
+    .nav-btn.active {
+      color: #FDF9F4;
+    }
+
+    .nav-btn {
+      color: rgba(247, 239, 230, 0.55);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Onboarding View -->
+  <div id="view-onboarding" class="hidden min-h-screen flex items-center justify-center p-5 safe-top safe-bottom">
+    <div class="card w-full max-w-md rounded-3xl p-7 space-y-5">
+      <div class="text-center space-y-1">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-burgundy-600">Private Club</p>
+        <h1 class="font-serif text-4xl font-bold text-burgundy-900">Glow Up Club!</h1>
+        <p class="text-sm text-burgundy-700/80">Daily habits, scripture, and quiet accountability.</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1.5">Your Name</label>
+          <input id="ob-name" type="text" placeholder="e.g. Kaitlyn" class="w-full rounded-xl border border-cream-200 bg-white px-4 py-3 text-sm text-burgundy-900 outline-none focus:border-burgundy-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1.5">Current Focus</label>
+          <select id="ob-goal" class="w-full rounded-xl border border-cream-200 bg-white px-4 py-3 text-sm text-burgundy-900 outline-none focus:border-burgundy-600">
+            <option value="Weight Loss & Toning">Weight Loss & Toning</option>
+            <option value="Consistency & Routine">Consistency & Routine</option>
+            <option value="Strength & Glutes">Strength & Glutes</option>
+            <option value="Steps & Daily Movement">Steps & Daily Movement</option>
+            <option value="Glow Up Reset">Glow Up Reset</option>
+          </select>
+        </div>
+
+        <button id="ob-start" class="btn-burgundy w-full rounded-2xl py-3.5 text-sm font-semibold tracking-wide transition active:scale-[0.98]">
+          Enter the Club
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="hidden min-h-screen pb-24">
+    <!-- Top Header -->
+    <header class="safe-top px-5 pb-3 max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <p class="text-[10px] font-semibold uppercase tracking-[0.22em] text-cream-200/80">Private Club</p>
+        <h1 class="font-serif text-3xl font-bold tracking-tight text-cream-50">Glow Up Club!</h1>
+      </div>
+      <span id="sync-badge" class="rounded-full border border-cream-200/30 bg-burgundy-800/80 px-3 py-1 text-[11px] font-medium text-cream-100">
+        Local Mode
+      </span>
+    </header>
+
+    <!-- View: Today -->
+    <main id="view-today" class="px-5 space-y-4 max-w-md mx-auto">
+      <!-- Daily Verse Card -->
+      <section class="card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-burgundy-600">Daily Verse</span>
+          <button id="btn-swap-verse" type="button" class="text-xs font-semibold text-burgundy-700 underline underline-offset-4 active:opacity-60">
+            Swap
+          </button>
+        </div>
+        <p id="verse-text" class="font-serif italic text-[17px] leading-snug text-burgundy-900"></p>
+      </section>
+
+      <!-- Greeting & Progress Ring Card -->
+      <section class="card rounded-3xl p-5 flex items-center justify-between gap-4">
+        <div class="space-y-2">
+          <p id="today-date" class="text-xs font-medium text-burgundy-700/80"></p>
+          <h2 id="greeting-name" class="font-serif text-2xl font-bold text-burgundy-900 leading-tight">Hey, You</h2>
+          <div class="inline-flex items-center gap-1.5 rounded-full bg-burgundy-800/10 border border-burgundy-800/15 px-3 py-1 text-xs font-semibold text-burgundy-800">
+            <span id="streak-count">0</span> Day Streak
+          </div>
+        </div>
+
+        <div class="relative h-24 w-24 shrink-0">
+          <svg class="h-full w-full -rotate-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" stroke="#E7D8C5" stroke-width="9" fill="none" />
+            <circle id="progress-ring" cx="50" cy="50" r="42" stroke="#591625" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" style="transition: stroke-dashoffset 0.35s ease;" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="progress-pct" class="font-serif text-xl font-bold text-burgundy-900">0%</span>
+            <span id="progress-frac" class="text-[11px] font-medium text-burgundy-700/80">0/0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Today's Habits -->
+      <section class="space-y-2.5 pt-1">
+        <div class="flex items-baseline justify-between px-1">
+          <h3 class="font-serif text-xl font-bold text-cream-50">Today's Habits</h3>
+          <span id="focus-label" class="text-xs font-medium text-cream-200/80"></span>
+        </div>
+
+        <div id="habits-list" class="space-y-2.5"></div>
+
+        <!-- Add Custom Habit -->
+        <div class="card rounded-2xl p-2 flex items-center gap-2">
+          <input id="new-habit-input" type="text" placeholder="Add a new daily habit..." class="flex-1 bg-transparent px-3 py-2 text-sm text-burgundy-900 placeholder:text-burgundy-700/50 outline-none" />
+          <button id="btn-add-habit" type="button" class="btn-burgundy rounded-xl px-4 py-2 text-xs font-semibold">
+            Add
+          </button>
+        </div>
+      </section>
+
+      <!-- Optional Metric Log -->
+      <section class="card rounded-3xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-burgundy-600">Optional Metric Log</p>
+          <p class="text-xs text-burgundy-800/80">Log today's steps or weight</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="metric-input" type="number" step="0.1" placeholder="0" class="w-20 rounded-xl border border-cream-200 bg-white px-2.5 py-2 text-right text-sm font-semibold text-burgundy-900 outline-none" />
+          <button id="btn-log-metric" type="button" class="btn-burgundy rounded-xl px-3.5 py-2 text-xs font-semibold">
+            Log
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- View: Squad -->
+    <main id="view-squad" class="hidden px-5 space-y-4 max-w-md mx-auto">
+      <section class="card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-burgundy-600">30-Day Challenge</p>
+            <h2 class="font-serif text-2xl font-bold text-burgundy-900">Squad Board</h2>
+          </div>
+          <span id="current-room-pill" class="hidden rounded-full bg-burgundy-800 px-3 py-1 text-xs font-bold tracking-widest text-cream-50"></span>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-medium text-burgundy-800">
+            <span id="challenge-day">Day 1 of 30</span>
+            <span id="challenge-countdown">29 days left</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-cream-200 overflow-hidden">
+            <div id="challenge-bar" class="h-full rounded-full bg-burgundy-700" style="width: 3%;"></div>
+          </div>
+        </div>
+
+        <div id="squad-join-box" class="pt-2 flex gap-2">
+          <input id="room-code-input" type="text" placeholder="Enter Squad Room Code" class="flex-1 rounded-xl border border-cream-200 bg-white px-3.5 py-2.5 text-sm uppercase tracking-wider text-burgundy-900 outline-none" />
+          <button id="btn-join-room" type="button" class="btn-burgundy rounded-xl px-4 py-2.5 text-xs font-semibold">
+            Join
+          </button>
+        </div>
+
+        <div id="squad-leave-row" class="hidden pt-1 flex items-center justify-between text-xs">
+          <span class="text-burgundy-700/80">Share your room code with friends to sync.</span>
+          <button id="btn-leave-room" type="button" class="font-semibold text-burgundy-700 underline">Leave</button>
+        </div>
+      </section>
+
+      <section class="space-y-2">
+        <h3 class="font-serif text-lg font-bold text-cream-50 px-1">Members</h3>
+        <div id="squad-members" class="space-y-2.5"></div>
+      </section>
+
+      <section class="space-y-2">
+        <h3 class="font-serif text-lg font-bold text-cream-50 px-1">Activity Feed</h3>
+        <div id="squad-activity" class="space-y-2"></div>
+      </section>
+    </main>
+
+    <!-- View: Trends -->
+    <main id="view-trends" class="hidden px-5 space-y-4 max-w-md mx-auto">
+      <section class="card rounded-3xl p-5 space-y-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-burgundy-600">Progress</p>
+          <h2 class="font-serif text-2xl font-bold text-burgundy-900">Last 7 Days</h2>
+        </div>
+        <div class="h-52">
+          <canvas id="trends-chart"></canvas>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-2 gap-3">
+        <div class="card rounded-2xl p-4 text-center">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-burgundy-600">Current Streak</p>
+          <p id="stat-streak" class="font-serif text-3xl font-bold text-burgundy-900 mt-1">0</p>
+        </div>
+        <div class="card rounded-2xl p-4 text-center">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-burgundy-600">Best Streak</p>
+          <p id="stat-best" class="font-serif text-3xl font-bold text-burgundy-900 mt-1">0</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- View: Settings -->
+    <main id="view-settings" class="hidden px-5 space-y-4 max-w-md mx-auto">
+      <section class="card rounded-3xl p-5 space-y-4">
+        <h2 class="font-serif text-2xl font-bold text-burgundy-900">Profile & Preferences</h2>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1">Display Name</label>
+          <input id="set-name" type="text" class="w-full rounded-xl border border-cream-200 bg-white px-3.5 py-2.5 text-sm text-burgundy-900 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1">Current Focus</label>
+          <input id="set-goal" type="text" class="w-full rounded-xl border border-cream-200 bg-white px-3.5 py-2.5 text-sm text-burgundy-900 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1">Custom Daily Verse (Optional)</label>
+          <textarea id="set-custom-verse" rows="2" placeholder="Leave blank to rotate your built-in verses" class="w-full rounded-xl border border-cream-200 bg-white px-3.5 py-2.5 text-sm text-burgundy-900 outline-none"></textarea>
+        </div>
+
+        <button id="btn-save-settings" type="button" class="btn-burgundy w-full rounded-2xl py-3 text-sm font-semibold">
+          Save Changes
+        </button>
+      </section>
+
+      <section class="card rounded-3xl p-5 space-y-2">
+        <h3 class="font-serif text-lg font-bold text-burgundy-900">Add to iPhone Home Screen</h3>
+        <ol class="list-decimal list-inside text-xs leading-relaxed text-burgundy-800/90 space-y-1">
+          <li>Open this link in <strong>Safari</strong>.</li>
+          <li>Tap the <strong>Share</strong> icon (square with arrow) at the bottom.</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
+        </ol>
+      </section>
+
+      <section class="card rounded-3xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-burgundy-600">Reset App Data</p>
+          <p class="text-xs text-burgundy-800/80">Clears local habits and history</p>
+        </div>
+        <button id="btn-reset-all" type="button" class="rounded-xl border border-burgundy-700/40 px-3.5 py-2 text-xs font-semibold text-burgundy-800">
+          Reset
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 bg-burgundy-950/95 backdrop-blur-md border-t border-cream-200/15 safe-bottom z-50">
+      <div class="max-w-md mx-auto grid grid-cols-4 h-16">
+        <button type="button" data-view="today" class="nav-btn active flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V20.25h13.5V9.75" /></svg>
+          <span>Today</span>
+        </button>
+        <button type="button" data-view="squad" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 14a4 4 0 014 4v2H4v-2a4 4 0 014-4m4-3a4 4 0 100-8 4 4 0 000 8z" /></svg>
+          <span>Squad</span>
+        </button>
+        <button type="button" data-view="trends" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" /></svg>
+          <span>Trends</span>
+        </button>
+        <button type="button" data-view="settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 100-6 3 3 0 000 6z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c0 .66.26 1.3.73 1.77.47.47 1.11.73 1.77.73H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" /></svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "glow_up_club_v2";
+
+    const DEFAULT_VERSES = [
+      "Hebrews 12:1 - Shed what slows you down and run your race with perseverance.",
+      "Philippians 4:13 - Draw mental and physical strength through Christ during tough sets or long sessions.",
+      "Galatians 6:9 - Stay consistent with good habits without giving up on the process.",
+      "1 Corinthians 9:24-27 - Treat training with purpose, strictness, and self-control rather than going through the motions.",
+      "Hebrews 12:11 - Hard, uncomfortable discipline eventually pays off in real growth.",
+      "1 Corinthians 6:19-20 - Honor God with your body as a temple of the Holy Spirit."
+    ];
+
+    const STARTER_HABITS = [
+      "Drink 80oz water",
+      "10,000 steps / 30m walk",
+      "Pilates or stretch",
+      "Read 10 pages",
+      "Hit protein goal"
+    ];
+
+    function getTodayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getDefaultState() {
+      return {
+        onboarded: false,
+        userId: "u_" + Math.random().toString(36).slice(2, 10),
+        name: "",
+        goal: "Weight Loss & Toning",
+        habits: [...STARTER_HABITS],
+        verseIndex: 0,
+        customVerse: "",
+        roomCode: "",
+        streak: 0,
+        bestStreak: 0,
+        history: {},
+        challengeStart: getTodayKey(),
+        demoActivity: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed, demoActivity: [] };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let trendsChart = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getTodayRecord() {
+      const key = getTodayKey();
+      if (!state.history[key]) {
+        state.history[key] = { completed: [], total: state.habits.length, metric: null };
+      }
+      state.history[key].total = state.habits.length;
+      return state.history[key];
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = d.toISOString().slice(0, 10);
+        const rec = state.history[key];
+        const done = rec && rec.completed && rec.completed.length > 0;
+        if (done) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else if (i === 0) {
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      state.streak = streak;
+      if (streak > state.bestStreak) state.bestStreak = streak;
+    }
+
+    function renderVerse() {
+      const el = document.getElementById("verse-text");
+      const text = state.customVerse.trim()
+        ? state.customVerse.trim()
+        : DEFAULT_VERSES[state.verseIndex % DEFAULT_VERSES.length];
+      el.textContent = '"' + text + '"';
+    }
+
+    function renderToday() {
+      const now = new Date();
+      document.getElementById("today-date").textContent = now.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+      });
+      document.getElementById("greeting-name").textContent = "Hey, " + (state.name || "Gorgeous");
+      document.getElementById("focus-label").textContent = "Focus: " + state.goal;
+
+      renderVerse();
+
+      const rec = getTodayRecord();
+      const total = state.habits.length;
+      const done = rec.completed.filter((h) => state.habits.includes(h)).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      calculateStreak();
+      document.getElementById("streak-count").textContent = state.streak;
+      document.getElementById("progress-pct").textContent = pct + "%";
+      document.getElementById("progress-frac").textContent = done + "/" + total;
+
+      const circumference = 263.89;
+      document.getElementById("progress-ring").style.strokeDashoffset = circumference - (pct / 100) * circumference;
+
+      const metricInput = document.getElementById("metric-input");
+      metricInput.value = rec.metric !== null && rec.metric !== undefined ? rec.metric : "";
+
+      const list = document.getElementById("habits-list");
+      list.innerHTML = "";
+      state.habits.forEach((habit, idx) => {
+        const isDone = rec.completed.includes(habit);
+        const row = document.createElement("div");
+        row.className = "card rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3";
+        row.innerHTML = `
+          <button type="button" class="habit-toggle flex items-center gap-3 flex-1 text-left">
+            <span class="habit-check h-6 w-6 rounded-full border-2 flex items-center justify-center shrink-0 ${
+              isDone ? "bg-burgundy-700 border-burgundy-700 text-cream-50" : "border-burgundy-700/35 bg-white"
+            }">
+              ${isDone ? '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ""}
+            </span>
+            <span class="text-sm font-medium ${isDone ? "line-through text-burgundy-700/60" : "text-burgundy-900"}"></span>
+          </button>
+          <button type="button" class="habit-del text-xs text-burgundy-700/45 hover:text-burgundy-800 px-1.5" aria-label="Remove habit">✕</button>
+        `;
+        row.querySelector("span.text-sm").textContent = habit;
+
+        row.querySelector(".habit-toggle").addEventListener("click", () => {
+          toggleHabit(habit);
+        });
+        row.querySelector(".habit-del").addEventListener("click", () => {
+          deleteHabit(idx);
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function toggleHabit(habit) {
+      const rec = getTodayRecord();
+      const idx = rec.completed.indexOf(habit);
+      if (idx >= 0) {
+        rec.completed.splice(idx, 1);
+      } else {
+        rec.completed.push(habit);
+        if (typeof confetti === "function") {
+          confetti({
+            particleCount: 28,
+            spread: 55,
+            origin: { y: 0.72 },
+            colors: ["#591625", "#8B263E", "#EBDEC9", "#F7EFE6"]
+          });
+        }
+      }
+      saveState();
+      renderToday();
+    }
+
+    function deleteHabit(idx) {
+      const removed = state.habits.splice(idx, 1)[0];
+      const rec = getTodayRecord();
+      rec.completed = rec.completed.filter((h) => h !== removed);
+      saveState();
+      renderToday();
+    }
+
+    function renderSquad() {
+      const hasRoom = Boolean(state.roomCode);
+      document.getElementById("squad-join-box").classList.toggle("hidden", hasRoom);
+      document.getElementById("squad-leave-row").classList.toggle("hidden", !hasRoom);
+      const pill = document.getElementById("current-room-pill");
+      pill.classList.toggle("hidden", !hasRoom);
+      if (hasRoom) pill.textContent = state.roomCode;
+
+      const start = new Date(state.challengeStart);
+      const dayNum = Math.min(30, Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000) + 1));
+      const daysLeft = Math.max(0, 30 - dayNum);
+      document.getElementById("challenge-day").textContent = "Day " + dayNum + " of 30";
+      document.getElementById("challenge-countdown").textContent = daysLeft + " days left";
+      document.getElementById("challenge-bar").style.width = Math.round((dayNum / 30) * 100) + "%";
+
+      const rec = getTodayRecord();
+      const myPct = state.habits.length > 0 ? Math.round((rec.completed.length / state.habits.length) * 100) : 0;
+
+      const membersEl = document.getElementById("squad-members");
+      membersEl.innerHTML = `
+        <div class="card rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-semibold text-sm text-burgundy-900">${escapeHtml(state.name || "You")} (You)</p>
+              <p class="text-[11px] text-burgundy-700/75">${escapeHtml(state.goal)}</p>
+            </div>
+            <span class="rounded-full bg-burgundy-800/10 px-2.5 py-1 text-xs font-bold text-burgundy-800">${state.streak}d streak</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-cream-200 overflow-hidden">
+            <div class="h-full rounded-full bg-burgundy-700" style="width:${myPct}%"></div>
+          </div>
+        </div>
+      `;
+
+      const activityEl = document.getElementById("squad-activity");
+      activityEl.innerHTML = `
+        <div class="card rounded-2xl p-4 text-center text-xs text-burgundy-700/80">
+          No squad activity yet. When live sync is connected, check-ins and cheers from your friends will show up here.
+        </div>
+      `;
+    }
+
+    function renderTrends() {
+      calculateStreak();
+      document.getElementById("stat-streak").textContent = state.streak;
+      document.getElementById("stat-best").textContent = state.bestStreak;
+
+      const labels = [];
+      const data = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        labels.push(d.toLocaleDateString("en-US", { weekday: "short" }));
+        const rec = state.history[key];
+        const pct = rec && rec.total > 0 ? Math.round((rec.completed.length / rec.total) * 100) : 0;
+        data.push(pct);
+      }
+
+      const ctx = document.getElementById("trends-chart").getContext("2d");
+      if (trendsChart) trendsChart.destroy();
+      trendsChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Completion %",
+            data,
+            backgroundColor: "#591625",
+            borderRadius: 8,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "%" } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderSettings() {
+      document.getElementById("set-name").value = state.name;
+      document.getElementById("set-goal").value = state.goal;
+      document.getElementById("set-custom-verse").value = state.customVerse;
+    }
+
+    function switchView(name) {
+      ["today", "squad", "trends", "settings"].forEach((v) => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === name);
+      });
+      if (name === "today") renderToday();
+      if (name === "squad") renderSquad();
+      if (name === "trends") renderTrends();
+      if (name === "settings") renderSettings();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
+
+    function boot() {
+      if (!state.onboarded) {
+        document.getElementById("view-onboarding").classList.remove("hidden");
+        document.getElementById("app-shell").classList.add("hidden");
+      } else {
+        document.getElementById("view-onboarding").classList.add("hidden");
+        document.getElementById("app-shell").classList.remove("hidden");
+        renderToday();
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("ob-start").addEventListener("click", () => {
+      const name = document.getElementById("ob-name").value.trim();
+      state.name = name || "Kaitlyn";
+      state.goal = document.getElementById("ob-goal").value;
+      state.onboarded = true;
+      state.challengeStart = getTodayKey();
+      saveState();
+      boot();
+    });
+
+    document.getElementById("btn-swap-verse").addEventListener("click", () => {
+      state.customVerse = "";
+      state.verseIndex = (state.verseIndex + 1) % DEFAULT_VERSES.length;
+      saveState();
+      renderVerse();
+    });
+
+    document.getElementById("btn-add-habit").addEventListener("click", () => {
+      const input = document.getElementById("new-habit-input");
+      const val = input.value.trim();
+      if (!val) return;
+      state.habits.push(val);
+      input.value = "";
+      saveState();
+      renderToday();
+    });
+
+    document.getElementById("btn-log-metric").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("metric-input").value);
+      const rec = getTodayRecord();
+      rec.metric = isNaN(val) ? null : val;
+      saveState();
+    });
+
+    document.getElementById("btn-join-room").addEventListener("click", () => {
+      const code = document.getElementById("room-code-input").value.trim().toUpperCase();
+      if (!code) return;
+      state.roomCode = code;
+      saveState();
+      renderSquad();
+    });
+
+    document.getElementById("btn-leave-room").addEventListener("click", () => {
+      state.roomCode = "";
+      saveState();
+      renderSquad();
+    });
+
+    document.getElementById("btn-save-settings").addEventListener("click", () => {
+      state.name = document.getElementById("set-name").value.trim() || state.name;
+      state.goal = document.getElementById("set-goal").value.trim() || state.goal;
+      state.customVerse = document.getElementById("set-custom-verse").value.trim();
+      saveState();
+      switchView("today");
+    });
+
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      if (confirm("Reset all Glow Up Club data on this device?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = getDefaultState();
+        boot();
+      }
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    boot();
+  </script>
+</body>
+</html>
