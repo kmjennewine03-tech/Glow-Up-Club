@@ -283,6 +283,30 @@
           <p id="stat-best" class="font-serif text-3xl font-bold text-burgundy-900 mt-1">0</p>
         </div>
       </section>
+
+      <!-- Weight Log Card -->
+      <section class="card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-burgundy-600">Weight Tracker</p>
+            <h2 class="font-serif text-2xl font-bold text-burgundy-900">Weight Log</h2>
+          </div>
+          <span id="latest-weight-pill" class="rounded-full bg-burgundy-800/10 px-3 py-1 text-xs font-bold text-burgundy-800">-- lbs</span>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="weight-input" type="number" step="0.1" placeholder="Enter weight (lbs)" class="flex-1 rounded-xl border border-cream-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-burgundy-900 outline-none" />
+          <button id="btn-log-weight" type="button" class="btn-burgundy rounded-xl px-4 py-2.5 text-xs font-semibold">
+            Log
+          </button>
+        </div>
+
+        <div class="h-44 pt-1">
+          <canvas id="weight-chart"></canvas>
+        </div>
+
+        <div id="weight-history-list" class="space-y-1.5 max-h-40 overflow-y-auto pt-1"></div>
+      </section>
     </main>
 
     <!-- View: Settings -->
@@ -415,6 +439,7 @@
         streak: 0,
         bestStreak: 0,
         history: {},
+        weightLog: [],
         challengeStart: getTodayKey()
       };
     }
@@ -423,7 +448,8 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
-        return { ...getDefaultState(), ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed, weightLog: Array.isArray(parsed.weightLog) ? parsed.weightLog : [] };
       } catch (e) {
         return getDefaultState();
       }
@@ -431,6 +457,7 @@
 
     let state = loadState();
     let trendsChart = null;
+    let weightChart = null;
     let liveMembers = [];
     let liveActivity = [];
     let unsubMembers = null;
@@ -512,7 +539,7 @@
         }
       });
 
-      const q = query(collection(db, "rooms", code, "activity"), orderBy("createdAt", "desc"), limit(20));
+      const q = query(collection(db, "rooms", code, "activity"), orderBy("createdAt", "desc"), limit(25));
       unsubActivity = onSnapshot(q, (snap) => {
         liveActivity = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         if (!document.getElementById("view-squad").classList.contains("hidden")) {
@@ -610,6 +637,28 @@
       pushMemberSync();
     }
 
+    function sendSquadReaction(type, targetName) {
+      const me = state.name || "A member";
+      const msg = type === "cheer"
+        ? `🎉 ${me} cheered on ${targetName}!`
+        : `👋 ${me} sent a gentle nudge to ${targetName}!`;
+
+      if (type === "cheer" && typeof confetti === "function") {
+        confetti({
+          particleCount: 24,
+          spread: 50,
+          origin: { y: 0.65 },
+          colors: ["#591625", "#8B263E", "#EBDEC9", "#F7EFE6"]
+        });
+      }
+
+      if (db && state.roomCode) {
+        postActivity(msg);
+      } else {
+        alert("Join a Squad Room first so your friends can see your " + type + "!");
+      }
+    }
+
     function renderSquad() {
       const hasRoom = Boolean(state.roomCode);
       document.getElementById("squad-join-box").classList.toggle("hidden", hasRoom);
@@ -633,11 +682,15 @@
         : [{ id: state.userId, name: state.name || "You", streak: state.streak, todayPct: myPct, goal: state.goal }];
 
       const membersEl = document.getElementById("squad-members");
-      membersEl.innerHTML = members.map((m) => `
-        <div class="card rounded-2xl p-4 space-y-2">
+      membersEl.innerHTML = "";
+      members.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "card rounded-2xl p-4 space-y-2.5";
+        const isMe = m.id === state.userId;
+        card.innerHTML = `
           <div class="flex items-center justify-between">
             <div>
-              <p class="font-semibold text-sm text-burgundy-900">${escapeHtml(m.name)}${m.id === state.userId ? " (You)" : ""}</p>
+              <p class="font-semibold text-sm text-burgundy-900">${escapeHtml(m.name)}${isMe ? " (You)" : ""}</p>
               <p class="text-[11px] text-burgundy-700/75">${escapeHtml(m.goal || "")}</p>
             </div>
             <span class="rounded-full bg-burgundy-800/10 px-2.5 py-1 text-xs font-bold text-burgundy-800">${m.streak || 0}d streak</span>
@@ -645,8 +698,18 @@
           <div class="h-2 w-full rounded-full bg-cream-200 overflow-hidden">
             <div class="h-full rounded-full bg-burgundy-700" style="width:${m.todayPct || 0}%"></div>
           </div>
-        </div>
-      `).join("");
+          ${!isMe ? `
+          <div class="flex gap-2 pt-0.5">
+            <button type="button" class="btn-cheer flex-1 rounded-xl bg-burgundy-800/10 py-1.5 text-xs font-semibold text-burgundy-900 active:scale-95 transition">🎉 Cheer</button>
+            <button type="button" class="btn-nudge flex-1 rounded-xl border border-burgundy-700/25 py-1.5 text-xs font-semibold text-burgundy-800 active:scale-95 transition">👋 Nudge</button>
+          </div>` : ""}
+        `;
+        const cheerBtn = card.querySelector(".btn-cheer");
+        const nudgeBtn = card.querySelector(".btn-nudge");
+        if (cheerBtn) cheerBtn.addEventListener("click", () => sendSquadReaction("cheer", m.name || "friend"));
+        if (nudgeBtn) nudgeBtn.addEventListener("click", () => sendSquadReaction("nudge", m.name || "friend"));
+        membersEl.appendChild(card);
+      });
 
       const activityEl = document.getElementById("squad-activity");
       if (db && hasRoom && liveActivity.length > 0) {
@@ -660,6 +723,65 @@
           </div>
         `;
       }
+    }
+
+    function renderWeightLog() {
+      const sorted = [...state.weightLog].sort((a, b) => a.date.localeCompare(b.date));
+      const latestPill = document.getElementById("latest-weight-pill");
+      latestPill.textContent = sorted.length > 0 ? `${sorted[sorted.length - 1].weight} lbs` : "-- lbs";
+
+      const ctx = document.getElementById("weight-chart").getContext("2d");
+      if (weightChart) weightChart.destroy();
+      weightChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: sorted.map((w) => {
+            const d = new Date(w.date + "T12:00:00");
+            return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+          }),
+          datasets: [{
+            label: "Weight (lbs)",
+            data: sorted.map((w) => w.weight),
+            borderColor: "#591625",
+            backgroundColor: "rgba(89, 22, 37, 0.14)",
+            fill: true,
+            tension: 0.32,
+            pointRadius: 4,
+            pointBackgroundColor: "#591625"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: false },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      const listEl = document.getElementById("weight-history-list");
+      listEl.innerHTML = "";
+      [...sorted].reverse().slice(0, 14).forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between text-xs border-b border-cream-200/70 py-1.5 px-1";
+        const d = new Date(entry.date + "T12:00:00");
+        const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        row.innerHTML = `
+          <span class="text-burgundy-700/80">${label}</span>
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-burgundy-900">${entry.weight} lbs</span>
+            <button type="button" class="text-burgundy-700/45 hover:text-burgundy-800" aria-label="Delete entry">✕</button>
+          </div>
+        `;
+        row.querySelector("button").addEventListener("click", () => {
+          state.weightLog = state.weightLog.filter((w) => w.date !== entry.date);
+          saveState();
+          renderWeightLog();
+        });
+        listEl.appendChild(row);
+      });
     }
 
     function renderTrends() {
@@ -703,6 +825,8 @@
           }
         }
       });
+
+      renderWeightLog();
     }
 
     function renderSettings() {
@@ -777,6 +901,22 @@
       const rec = getTodayRecord();
       rec.metric = isNaN(val) ? null : val;
       saveState();
+    });
+
+    document.getElementById("btn-log-weight").addEventListener("click", () => {
+      const input = document.getElementById("weight-input");
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val <= 0) return;
+      const today = getTodayKey();
+      const existing = state.weightLog.findIndex((w) => w.date === today);
+      if (existing >= 0) {
+        state.weightLog[existing].weight = val;
+      } else {
+        state.weightLog.push({ date: today, weight: val });
+      }
+      input.value = "";
+      saveState();
+      renderWeightLog();
     });
 
     document.getElementById("btn-join-room").addEventListener("click", () => {
