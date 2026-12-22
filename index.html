@@ -1,0 +1,1048 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Glow Up Club!</title>
+
+  <!-- Apple / iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Glow Up Club!" />
+  <meta name="theme-color" content="#24080F" />
+
+  <!-- Inline App Icon & Manifest (Single-file PWA) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2324080F'/%3E%3Ccircle cx='90' cy='90' r='70' fill='none' stroke='%23D4A373' stroke-width='4'/%3E%3Ctext x='90' y='108' font-family='Georgia, serif' font-size='56' font-weight='bold' fill='%23FBF5F1' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" />
+
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            wine: '#24080F',
+            burgundy: '#3B0D18',
+            berry: '#7A1C33',
+            cream: '#FBF5F1',
+            champagne: '#D4A373',
+            gold: '#E6C29F',
+            espresso: '#2D1419',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Canvas Confetti & Chart.js CDNs -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-start: #24080F;
+      --bg-end: #3B0D18;
+      --cream: #FBF5F1;
+      --champagne: #D4A373;
+      --berry: #7A1C33;
+    }
+
+    body {
+      background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Subtle Luxury Cheetah / Leopard SVG Pattern Overlay */
+    .cheetah-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.09;
+      background-image: url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M28 24c4-3 11-2 14 2 2 3 1 8-2 10-4 3-11 2-14-2-2-3-1-8 2-10zm48-8c5-2 12 0 14 5 2 4 0 9-4 11-5 2-12 0-14-5-2-4 0-9 4-11zm42 36c4-3 10-2 13 3 2 4 1 9-3 11-4 3-10 2-13-3-2-4-1-9 3-11zM18 82c5-2 11 0 13 4 3 5 1 10-4 12-5 2-11 0-13-4-3-5-1-10 4-12zm56 26c4-3 11-2 14 3 2 4 0 9-4 11-4 3-11 2-14-3-2-4 0-9 4-11zm44-16c3-3 9-3 12 1 3 3 2 8-1 11-3 3-9 3-12-1-3-3-2-8 1-11zM52 60c3-2 8-2 10 2 2 3 1 7-2 9-3 2-8 2-10-2-2-3-1-7 2-9z' fill='%23D4A373'/%3E%3Cpath d='M32 28c2-1 6-1 8 2M80 20c2-1 6 0 7 3M122 56c2-1 5-1 7 2M22 86c2-1 5 0 7 3M78 112c2-1 6-1 7 2M120 96c2-1 5-1 6 1M56 64c2-1 4-1 5 1' stroke='%2324080F' stroke-width='2.5' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .luxury-card {
+      background-color: var(--cream);
+      color: #2D1419;
+      border: 1.5px solid var(--champagne);
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    .safe-bottom {
+      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 0.5rem);
+    }
+
+    .safe-top {
+      padding-top: calc(env(safe-area-inset-top, 12px) + 0.75rem);
+    }
+
+    /* Hide scrollbar for clean mobile feel */
+    ::-webkit-scrollbar { width: 0px; height: 0px; }
+
+    /* Progress ring animation */
+    .ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="relative overflow-x-hidden">
+  <!-- Background Texture -->
+  <div class="cheetah-bg"></div>
+
+  <!-- App Container (mobile-first centered column) -->
+  <div id="app" class="relative z-10 max-w-md mx-auto min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header id="main-header" class="safe-top px-5 pb-3 flex items-center justify-between hidden">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-champagne font-semibold">Private Club</p>
+        <h1 class="font-serif text-2xl font-bold tracking-tight text-cream">Glow Up Club!</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sync-badge" class="text-[10px] px-2.5 py-1 rounded-full bg-berry/60 border border-champagne/40 text-cream/90 font-medium">
+          Local Mode
+        </span>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main id="main-content" class="flex-1 px-4 pb-28 overflow-y-auto">
+
+      <!-- ==================== ONBOARDING VIEW ==================== -->
+      <section id="view-onboarding" class="min-h-[90vh] flex flex-col justify-center py-8 hidden">
+        <div class="text-center mb-6">
+          <p class="text-xs uppercase tracking-[0.28em] text-champagne font-semibold mb-2">Welcome to</p>
+          <h1 class="font-serif text-4xl font-bold text-cream mb-2">Glow Up Club!</h1>
+          <p class="text-cream/80 text-sm max-w-xs mx-auto">Your private circle for soft discipline, daily habits, and cheering each other on.</p>
+        </div>
+
+        <div class="luxury-card p-6 space-y-5">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-berry mb-1.5">Your Name</label>
+            <input id="ob-name" type="text" placeholder="e.g., Maya" class="w-full px-4 py-3 rounded-xl bg-white border border-champagne/70 text-espresso focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-berry mb-1.5">Primary Focus Goal</label>
+            <select id="ob-goal" class="w-full px-4 py-3 rounded-xl bg-white border border-champagne/70 text-espresso focus:outline-none focus:ring-2 focus:ring-berry/40">
+              <option value="10k Daily Steps">10k Daily Steps</option>
+              <option value="Weight Loss & Toning">Weight Loss & Toning</option>
+              <option value="Pilates & Movement">Pilates & Movement</option>
+              <option value="Hydration & Glow">Hydration & Glow</option>
+              <option value="Reading & Mindset">Reading & Mindset</option>
+              <option value="Custom">Custom Goal...</option>
+            </select>
+            <input id="ob-goal-custom" type="text" placeholder="Write your custom goal" class="hidden mt-2 w-full px-4 py-3 rounded-xl bg-white border border-champagne/70 text-espresso focus:outline-none focus:ring-2 focus:ring-berry/40" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-berry mb-2">Pick Your Starting Habits</label>
+            <div id="ob-habits-list" class="grid grid-cols-1 gap-2">
+              <!-- Populated by JS -->
+            </div>
+            <div class="flex gap-2 mt-3">
+              <input id="ob-custom-habit" type="text" placeholder="Add another habit..." class="flex-1 px-3 py-2 text-sm rounded-xl bg-white border border-champagne/70 focus:outline-none" />
+              <button onclick="addOnboardingHabit()" class="px-4 py-2 rounded-xl bg-berry text-cream text-sm font-medium hover:opacity-90">Add</button>
+            </div>
+          </div>
+
+          <button onclick="completeOnboarding()" class="w-full py-3.5 rounded-xl bg-berry text-cream font-semibold tracking-wide shadow-lg hover:bg-[#611528] transition">
+            Enter the Club ✨
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 1: HOME / DAILY CHECK-IN ==================== -->
+      <section id="view-home" class="space-y-4 hidden">
+        <!-- Daily Verse / Mantra Card -->
+        <div class="luxury-card p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] uppercase tracking-[0.2em] font-semibold text-berry">Daily Mantra</span>
+            <button onclick="rotateMantra()" class="text-[11px] font-medium text-berry/80 hover:text-berry underline decoration-champagne">Swap</button>
+          </div>
+          <p id="daily-mantra-text" class="font-serif italic text-[17px] leading-snug text-espresso">
+            "Small daily promises kept to yourself are how confidence is built."
+          </p>
+        </div>
+
+        <!-- Greeting, Streak & Progress Ring Card -->
+        <div class="luxury-card p-5 flex items-center justify-between gap-4">
+          <div class="flex-1">
+            <p class="text-xs text-espresso/65 font-medium" id="home-date">Today</p>
+            <h2 class="font-serif text-2xl font-bold text-espresso leading-tight mt-0.5" id="home-greeting">Hey, Gorgeous</h2>
+            <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-berry/10 border border-champagne/60">
+              <span class="text-sm">🔥</span>
+              <span class="text-xs font-bold text-berry" id="home-streak">0 Day Streak</span>
+            </div>
+          </div>
+
+          <!-- SVG Progress Ring -->
+          <div class="relative w-24 h-24 flex-shrink-0 flex items-center justify-center">
+            <svg class="w-24 h-24" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" stroke="#E8D8CC" stroke-width="8" fill="none" />
+              <circle id="progress-ring-bar" class="ring-circle" cx="50" cy="50" r="42" stroke="#7A1C33" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="progress-percent" class="font-serif text-xl font-bold text-espresso">0%</span>
+              <span id="progress-count" class="text-[10px] text-espresso/60 font-medium">0/0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Focus Pill -->
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-serif text-lg font-semibold text-cream">Today's Habits</h3>
+          <span id="home-goal-badge" class="text-[11px] text-champagne font-medium"></span>
+        </div>
+
+        <!-- Interactive Habit Cards -->
+        <div id="habits-container" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Quick Daily Metric Check-In -->
+        <div class="luxury-card p-4 mt-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider font-semibold text-berry">Optional Metric Log</p>
+              <p class="text-xs text-espresso/70" id="metric-label">Log today's steps or weight</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="daily-metric-input" type="number" step="any" placeholder="0" class="w-24 px-3 py-1.5 rounded-lg bg-white border border-champagne text-sm text-espresso text-right focus:outline-none" />
+              <button onclick="saveDailyMetric()" class="px-3 py-1.5 rounded-lg bg-berry text-cream text-xs font-semibold">Log</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: FRIEND SQUAD (LIVE SYNC) ==================== -->
+      <section id="view-squad" class="space-y-4 hidden">
+        <!-- Squad Room Code Card -->
+        <div class="luxury-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[10px] uppercase tracking-[0.2em] font-semibold text-berry">Private Accountability</span>
+              <h2 class="font-serif text-2xl font-bold text-espresso">Your Squad</h2>
+            </div>
+            <div id="current-room-pill" class="hidden px-3 py-1 rounded-full bg-berry text-cream text-xs font-mono font-bold tracking-wider"></div>
+          </div>
+
+          <div id="squad-join-box" class="space-y-2.5">
+            <p class="text-xs text-espresso/75">Create a private room code or enter your friends' code to sync streaks, progress, and cheers in real time.</p>
+            <div class="flex gap-2">
+              <input id="room-code-input" type="text" placeholder="e.g., GLOW26" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-champagne text-sm uppercase tracking-wider font-semibold focus:outline-none" />
+              <button onclick="joinSquadRoom()" class="px-4 py-2.5 rounded-xl bg-berry text-cream text-sm font-semibold">Join</button>
+            </div>
+            <button onclick="createSquadRoom()" class="w-full py-2 rounded-xl border border-berry/40 text-berry text-xs font-semibold hover:bg-berry/5 transition">
+              + Generate New Squad Code
+            </button>
+          </div>
+
+          <div id="squad-leave-row" class="hidden flex items-center justify-between pt-2 border-t border-champagne/40 mt-2">
+            <span class="text-xs text-espresso/70">Share this code with your friends!</span>
+            <button onclick="leaveSquadRoom()" class="text-xs font-semibold text-berry underline">Switch Room</button>
+          </div>
+        </div>
+
+        <!-- Shared Challenge Bar -->
+        <div class="luxury-card p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <p class="text-[10px] uppercase tracking-widest font-semibold text-berry">Shared Group Challenge</p>
+              <h3 class="font-serif text-lg font-bold text-espresso" id="challenge-title">30-Day Glow Up Sprint</h3>
+            </div>
+            <span id="challenge-countdown" class="px-2.5 py-1 rounded-full bg-berry/10 text-berry text-xs font-bold">24 days left</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#E8D8CC] rounded-full overflow-hidden">
+            <div id="challenge-bar" class="h-full bg-gradient-to-r from-berry to-champagne rounded-full transition-all duration-500" style="width: 20%"></div>
+          </div>
+          <p class="text-[11px] text-espresso/65 mt-2">Day <span id="challenge-day">6</span> of 30 · Keep showing up together.</p>
+        </div>
+
+        <!-- Squad Members List -->
+        <div class="space-y-2.5" id="squad-members-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Recent Activity Feed -->
+        <div class="luxury-card p-5">
+          <h3 class="font-serif text-lg font-bold text-espresso mb-3">Squad Activity</h3>
+          <div id="squad-activity-feed" class="space-y-2.5 max-h-56 overflow-y-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PROGRESS & TRENDS ==================== -->
+      <section id="view-progress" class="space-y-4 hidden">
+        <div class="luxury-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[10px] uppercase tracking-[0.2em] font-semibold text-berry">Momentum</span>
+              <h2 class="font-serif text-2xl font-bold text-espresso">Weekly Trends</h2>
+            </div>
+            <div class="flex rounded-lg bg-[#EDE0D6] p-0.5 text-[11px] font-semibold">
+              <button id="toggle-habits-chart" onclick="setChartMode('habits')" class="px-2.5 py-1 rounded-md bg-berry text-cream">Habits %</button>
+              <button id="toggle-metric-chart" onclick="setChartMode('metric')" class="px-2.5 py-1 rounded-md text-espresso/70">Metric</button>
+            </div>
+          </div>
+
+          <div class="h-56 w-full">
+            <canvas id="momentum-chart"></canvas>
+          </div>
+          <p id="chart-caption" class="text-[11px] text-espresso/65 mt-2 text-center">
+            This week's daily consistency (burgundy) vs. last week (champagne dashed).
+          </p>
+        </div>
+
+        <!-- Summary Stats Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="luxury-card p-4 text-center">
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-berry">This Week Avg</p>
+            <p id="stat-this-week" class="font-serif text-3xl font-bold text-espresso mt-1">0%</p>
+          </div>
+          <div class="luxury-card p-4 text-center">
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-berry">Best Streak</p>
+            <p id="stat-best-streak" class="font-serif text-3xl font-bold text-espresso mt-1">0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS ==================== -->
+      <section id="view-settings" class="space-y-4 hidden">
+        <div class="luxury-card p-5 space-y-4">
+          <h2 class="font-serif text-2xl font-bold text-espresso">Profile & Habits</h2>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-berry mb-1">Display Name</label>
+            <input id="set-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne text-sm focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-berry mb-1">Main Goal</label>
+            <input id="set-goal" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne text-sm focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-berry mb-1">Custom Daily Mantra / Verse</label>
+            <textarea id="set-mantra" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-champagne text-sm focus:outline-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-berry mb-2">Manage Daily Habits</label>
+            <div id="settings-habits-list" class="space-y-2 mb-2"></div>
+            <div class="flex gap-2">
+              <input id="set-new-habit" type="text" placeholder="New habit..." class="flex-1 px-3 py-2 text-sm rounded-xl bg-white border border-champagne focus:outline-none" />
+              <button onclick="addHabitFromSettings()" class="px-4 py-2 rounded-xl bg-berry text-cream text-xs font-semibold">Add</button>
+            </div>
+          </div>
+
+          <button onclick="saveSettings()" class="w-full py-3 rounded-xl bg-berry text-cream font-semibold text-sm shadow hover:opacity-95 transition">
+            Save Changes
+          </button>
+        </div>
+
+        <!-- iPhone Home Screen Guide -->
+        <div class="luxury-card p-5 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-espresso">Add to iPhone Home Screen</h3>
+          <ol class="space-y-2 text-xs text-espresso/85 list-decimal list-inside">
+            <li>Open this link in <strong>Safari</strong> on your iPhone.</li>
+            <li>Tap the <strong>Share</strong> icon (square with an arrow pointing up) at the bottom of the screen.</li>
+            <li>Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>Add</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- Reset Local Data -->
+        <button onclick="resetApp()" class="w-full py-2.5 rounded-xl border border-cream/30 text-cream/70 text-xs font-medium hover:text-cream">
+          Reset App Data on This Device
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 hidden">
+      <div class="max-w-md mx-auto bg-[#1D060B]/95 backdrop-blur-md border-t border-champagne/30 px-2 pt-2 safe-bottom flex items-center justify-around">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-champagne">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+          <span class="text-[10px] font-medium">Today</span>
+        </button>
+        <button onclick="switchTab('squad')" data-tab="squad" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-cream/60">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4a4 4 0 110-8 4 4 0 010 8zm6 2a3 3 0 100-6 3 3 0 000 6z"/></svg>
+          <span class="text-[10px] font-medium">Squad</span>
+        </button>
+        <button onclick="switchTab('progress')" data-tab="progress" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-cream/60">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5"/></svg>
+          <span class="text-[10px] font-medium">Trends</span>
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-cream/60">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.08a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.08a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span class="text-[10px] font-medium">Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-cream text-espresso border border-champagne shadow-xl text-xs font-semibold opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <!-- Inline Web App Manifest Generator -->
+  <script>
+    const manifestObj = {
+      name: "Glow Up Club!",
+      short_name: "Glow Up Club!",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#24080F",
+      theme_color: "#24080F",
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2324080F'/%3E%3Ctext x='96' y='118' font-family='Georgia, serif' font-size='72' font-weight='bold' fill='%23D4A373' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+  </script>
+
+  <!-- Main App Logic + Firebase Firestore Real-Time Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query, orderBy, limit, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =====================================================================
+    // 🔧 PASTE YOUR FIREBASE CONFIG HERE (Instructions below the code!)
+    // =====================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isFirebaseConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+    let db = null;
+    let unsubMembers = null;
+    let unsubActivity = null;
+
+    if (isFirebaseConfigured) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+      } catch (e) {
+        console.warn("Firebase init error, using Local Mode:", e);
+      }
+    }
+
+    // Default data
+    const DEFAULT_MANTRAS = [
+      "Small daily promises kept to yourself are how confidence is built.",
+      "Soft discipline, sharp standards, and a heart full of gratitude.",
+      "You don't need to be perfect today—just consistent.",
+      "She is clothed with strength and dignity, and laughs without fear of the future.",
+      "Romanticize the routine. The glow up is in the habits nobody sees.",
+      "One workout, one glass of water, one page at a time."
+    ];
+
+    const STARTER_HABITS = [
+      "Drink 80oz water",
+      "10,000 steps / 30m walk",
+      "Pilates or stretch",
+      "Read 10 pages",
+      "Skincare routine",
+      "No doomscrolling before bed"
+    ];
+
+    // State Management
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const STORAGE_KEY = "glow_up_club_v1";
+
+    let state = loadState();
+    let onboardingSelectedHabits = new Set(STARTER_HABITS.slice(0, 4));
+    let chartInstance = null;
+    let chartMode = 'habits';
+
+    function getDefaultState() {
+      const id = 'u_' + Math.random().toString(36).slice(2, 10);
+      return {
+        userId: id,
+        onboarded: false,
+        name: "",
+        goal: "10k Daily Steps",
+        habits: STARTER_HABITS.slice(0, 4),
+        mantraIndex: 0,
+        customMantra: "",
+        roomCode: "",
+        streak: 0,
+        bestStreak: 0,
+        history: {}, // { 'YYYY-MM-DD': { completed: [habit strings], total: n, metric: number } }
+        challengeStart: new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10),
+        demoActivity: [
+          { id: 1, text: "Maya cheered you on! \"Keep glowing!\"", time: "2h ago" },
+          { id: 2, text: "Chloe completed 100% of her habits ✨", time: "4h ago" }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...getDefaultState(), ...JSON.parse(raw) } : getDefaultState();
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncUserToFirebase();
+    }
+
+    // Toast helper
+    window.showToast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2400);
+    };
+
+    // Init UI
+    function init() {
+      const badge = document.getElementById('sync-badge');
+      badge.textContent = db ? "Live Sync" : "Local Mode";
+      if (db) badge.classList.add("bg-emerald-900/60", "border-emerald-400/50");
+
+      if (!state.onboarded) {
+        renderOnboarding();
+        document.getElementById('view-onboarding').classList.remove('hidden');
+      } else {
+        document.getElementById('main-header').classList.remove('hidden');
+        document.getElementById('bottom-nav').classList.remove('hidden');
+        switchTab('home');
+        if (state.roomCode) subscribeToRoom(state.roomCode);
+      }
+    }
+
+    // ==================== ONBOARDING ====================
+    function renderOnboarding() {
+      const container = document.getElementById('ob-habits-list');
+      container.innerHTML = '';
+      const allHabits = Array.from(new Set([...STARTER_HABITS, ...onboardingSelectedHabits]));
+      allHabits.forEach(h => {
+        const active = onboardingSelectedHabits.has(h);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-sm font-medium transition ${
+          active ? 'bg-berry text-cream border-berry' : 'bg-white text-espresso border-champagne/60'
+        }`;
+        btn.innerHTML = `<span>${h}</span><span>${active ? '✓' : '+'}</span>`;
+        btn.onclick = () => {
+          if (onboardingSelectedHabits.has(h)) onboardingSelectedHabits.delete(h);
+          else onboardingSelectedHabits.add(h);
+          renderOnboarding();
+        };
+        container.appendChild(btn);
+      });
+
+      document.getElementById('ob-goal').onchange = (e) => {
+        document.getElementById('ob-goal-custom').classList.toggle('hidden', e.target.value !== 'Custom');
+      };
+    }
+
+    window.addOnboardingHabit = () => {
+      const inp = document.getElementById('ob-custom-habit');
+      const val = inp.value.trim();
+      if (!val) return;
+      onboardingSelectedHabits.add(val);
+      inp.value = '';
+      renderOnboarding();
+    };
+
+    window.completeOnboarding = () => {
+      const name = document.getElementById('ob-name').value.trim();
+      if (!name) return showToast("Please enter your name ✨");
+      const goalSelect = document.getElementById('ob-goal').value;
+      const goal = goalSelect === 'Custom'
+        ? (document.getElementById('ob-goal-custom').value.trim() || "Personal Glow Up")
+        : goalSelect;
+      if (onboardingSelectedHabits.size === 0) return showToast("Pick at least 1 habit!");
+
+      state.name = name;
+      state.goal = goal;
+      state.habits = Array.from(onboardingSelectedHabits);
+      state.onboarded = true;
+      saveState();
+
+      document.getElementById('view-onboarding').classList.add('hidden');
+      document.getElementById('main-header').classList.remove('hidden');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+      switchTab('home');
+      fireConfetti();
+    };
+
+    // ==================== NAVIGATION ====================
+    window.switchTab = (tab) => {
+      ['home', 'squad', 'progress', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-champagne', active);
+        btn.classList.toggle('text-cream/60', !active);
+      });
+
+      if (tab === 'home') renderHome();
+      if (tab === 'squad') renderSquad();
+      if (tab === 'progress') renderProgress();
+      if (tab === 'settings') renderSettings();
+    };
+
+    // ==================== HOME TAB ====================
+    function getTodayRecord() {
+      const k = todayKey();
+      if (!state.history[k]) {
+        state.history[k] = { completed: [], total: state.habits.length, metric: null };
+      }
+      state.history[k].total = state.habits.length;
+      return state.history[k];
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = d.toISOString().slice(0, 10);
+        const rec = state.history[key];
+        if (rec && rec.total > 0 && rec.completed.length > 0) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else if (i === 0) {
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      state.streak = streak;
+      if (streak > state.bestStreak) state.bestStreak = streak;
+    }
+
+    function renderHome() {
+      computeStreak();
+      const now = new Date();
+      document.getElementById('home-date').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'short', day: 'numeric'
+      });
+      document.getElementById('home-greeting').textContent = `Hey, ${state.name}`;
+      document.getElementById('home-streak').textContent = `${state.streak} Day Streak`;
+      document.getElementById('home-goal-badge').textContent = `Focus: ${state.goal}`;
+
+      const mantra = state.customMantra || DEFAULT_MANTRAS[state.mantraIndex % DEFAULT_MANTRAS.length];
+      document.getElementById('daily-mantra-text').textContent = `"${mantra}"`;
+
+      const rec = getTodayRecord();
+      const done = rec.completed.filter(h => state.habits.includes(h)).length;
+      const total = state.habits.length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-count').textContent = `${done}/${total}`;
+      const circ = 263.89;
+      document.getElementById('progress-ring-bar').style.strokeDashoffset = circ - (pct / 100) * circ;
+
+      if (rec.metric !== null && rec.metric !== undefined) {
+        document.getElementById('daily-metric-input').value = rec.metric;
+      }
+
+      const container = document.getElementById('habits-container');
+      container.innerHTML = '';
+      state.habits.forEach(habit => {
+        const isDone = rec.completed.includes(habit);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `w-full luxury-card p-4 flex items-center justify-between text-left transition active:scale-[0.99] ${
+          isDone ? 'opacity-90 border-berry bg-[#F4E8E1]' : ''
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-7 h-7 rounded-full border-2 flex items-center justify-center transition ${
+              isDone ? 'bg-berry border-berry text-cream' : 'border-champagne bg-white'
+            }">
+              ${isDone ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </div>
+            <span class="font-medium text-[15px] ${isDone ? 'line-through text-espresso/55' : 'text-espresso'}">${habit}</span>
+          </div>
+          <span class="text-[11px] font-semibold text-berry/70">${isDone ? 'Done' : ''}</span>
+        `;
+        card.onclick = () => toggleHabit(habit);
+        container.appendChild(card);
+      });
+    }
+
+    function toggleHabit(habit) {
+      const rec = getTodayRecord();
+      const idx = rec.completed.indexOf(habit);
+      if (idx > -1) {
+        rec.completed.splice(idx, 1);
+      } else {
+        rec.completed.push(habit);
+        fireConfetti();
+        if (rec.completed.length === state.habits.length) {
+          showToast("All habits done today! You're glowing ✨");
+          postActivity(`${state.name} completed 100% of today's habits ✨`);
+        }
+      }
+      saveState();
+      renderHome();
+    }
+
+    window.rotateMantra = () => {
+      state.customMantra = "";
+      state.mantraIndex = (state.mantraIndex + 1) % DEFAULT_MANTRAS.length;
+      saveState();
+      renderHome();
+    };
+
+    window.saveDailyMetric = () => {
+      const val = parseFloat(document.getElementById('daily-metric-input').value);
+      if (isNaN(val)) return showToast("Enter a valid number");
+      const rec = getTodayRecord();
+      rec.metric = val;
+      saveState();
+      showToast("Metric logged!");
+    };
+
+    function fireConfetti() {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: 38,
+        spread: 60,
+        origin: { y: 0.7 },
+        colors: ['#7A1C33', '#D4A373', '#FBF5F1', '#E6C29F', '#3B0D18']
+      });
+    }
+
+    // ==================== SQUAD TAB (LIVE SYNC) ====================
+    window.createSquadRoom = () => {
+      const code = "GLOW" + Math.floor(10 + Math.random() * 89);
+      document.getElementById('room-code-input').value = code;
+      joinSquadRoom();
+    };
+
+    window.joinSquadRoom = () => {
+      const code = document.getElementById('room-code-input').value.trim().toUpperCase();
+      if (!code) return showToast("Enter a room code");
+      state.roomCode = code;
+      saveState();
+      if (db) subscribeToRoom(code);
+      renderSquad();
+      showToast(`Joined squad ${code}!`);
+    };
+
+    window.leaveSquadRoom = () => {
+      if (unsubMembers) unsubMembers();
+      if (unsubActivity) unsubActivity();
+      state.roomCode = "";
+      saveState();
+      renderSquad();
+    };
+
+    async function syncUserToFirebase() {
+      if (!db || !state.roomCode || !state.onboarded) return;
+      const rec = getTodayRecord();
+      const done = rec.completed.filter(h => state.habits.includes(h)).length;
+      const pct = state.habits.length ? Math.round((done / state.habits.length) * 100) : 0;
+      try {
+        await setDoc(doc(db, "rooms", state.roomCode, "members", state.userId), {
+          name: state.name,
+          goal: state.goal,
+          streak: state.streak,
+          todayPct: pct,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Sync error:", e);
+      }
+    }
+
+    async function postActivity(text) {
+      if (!db || !state.roomCode) {
+        state.demoActivity.unshift({ id: Date.now(), text, time: "Just now" });
+        saveState();
+        return;
+      }
+      try {
+        await addDoc(collection(db, "rooms", state.roomCode, "activity"), {
+          text,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.warn("Activity error:", e);
+      }
+    }
+
+    let liveMembers = [];
+    let liveActivity = [];
+
+    function subscribeToRoom(code) {
+      if (!db) return;
+      if (unsubMembers) unsubMembers();
+      if (unsubActivity) unsubActivity();
+
+      unsubMembers = onSnapshot(collection(db, "rooms", code, "members"), (snap) => {
+        liveMembers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!document.getElementById('view-squad').classList.contains('hidden')) renderSquadMembers(liveMembers);
+      });
+
+      const q = query(collection(db, "rooms", code, "activity"), orderBy("createdAt", "desc"), limit(20));
+      unsubActivity = onSnapshot(q, (snap) => {
+        liveActivity = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!document.getElementById('view-squad').classList.contains('hidden')) renderSquadActivity(liveActivity);
+      });
+    }
+
+    function renderSquad() {
+      const hasRoom = Boolean(state.roomCode);
+      document.getElementById('squad-join-box').classList.toggle('hidden', hasRoom);
+      document.getElementById('squad-leave-row').classList.toggle('hidden', !hasRoom);
+      const pill = document.getElementById('current-room-pill');
+      pill.classList.toggle('hidden', !hasRoom);
+      if (hasRoom) pill.textContent = state.roomCode;
+
+      // Challenge Countdown
+      const start = new Date(state.challengeStart);
+      const dayNum = Math.min(30, Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000) + 1));
+      const daysLeft = Math.max(0, 30 - dayNum);
+      document.getElementById('challenge-day').textContent = dayNum;
+      document.getElementById('challenge-countdown').textContent = `${daysLeft} days left`;
+      document.getElementById('challenge-bar').style.width = `${Math.round((dayNum / 30) * 100)}%`;
+
+      const rec = getTodayRecord();
+      const myPct = state.habits.length ? Math.round((rec.completed.length / state.habits.length) * 100) : 0;
+
+      if (db && hasRoom && liveMembers.length > 0) {
+        renderSquadMembers(liveMembers);
+        renderSquadActivity(liveActivity);
+      } else {
+        const mock = [
+          { id: state.userId, name: state.name + " (You)", streak: state.streak, todayPct: myPct, goal: state.goal },
+          { id: 'demo1', name: "Maya", streak: 12, todayPct: 75, goal: "Pilates & Movement" },
+          { id: 'demo2', name: "Chloe", streak: 9, todayPct: 100, goal: "10k Daily Steps" }
+        ];
+        renderSquadMembers(mock);
+        renderSquadActivity(state.demoActivity);
+      }
+    }
+
+    function renderSquadMembers(members) {
+      const container = document.getElementById('squad-members-list');
+      container.innerHTML = '';
+      members.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'luxury-card p-4 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="font-serif font-bold text-espresso text-base">${m.name}</h4>
+              <p class="text-[11px] text-espresso/65">${m.goal || 'Glow Up Member'}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-berry/10 text-berry text-xs font-bold">🔥 ${m.streak || 0}d</span>
+          </div>
+          <div class="w-full h-2 bg-[#E8D8CC] rounded-full overflow-hidden">
+            <div class="h-full bg-berry rounded-full transition-all" style="width:${m.todayPct || 0}%"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-espresso/70">${m.todayPct || 0}% today</span>
+            <div class="flex gap-2">
+              <button onclick="sendNudge('${m.name}')" class="px-3 py-1 rounded-lg border border-champagne text-[11px] font-semibold text-espresso hover:bg-champagne/20">Nudge</button>
+              <button onclick="sendCheer('${m.name}')" class="px-3 py-1 rounded-lg bg-berry text-cream text-[11px] font-semibold">Cheer ✨</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderSquadActivity(items) {
+      const feed = document.getElementById('squad-activity-feed');
+      if (!items.length) {
+        feed.innerHTML = `<p class="text-xs text-espresso/55 italic">No activity yet. Send a cheer to get things started!</p>`;
+        return;
+      }
+      feed.innerHTML = items.map(item => `
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-champagne/30 last:border-0 text-xs">
+          <p class="text-espresso">${item.text}</p>
+          <span class="text-[10px] text-espresso/50 whitespace-nowrap">${item.time || 'now'}</span>
+        </div>
+      `).join('');
+    }
+
+    window.sendNudge = (targetName) => {
+      postActivity(`${state.name} sent a playful nudge to ${targetName} — time to check off a habit! 💌`);
+      showToast(`Nudged ${targetName}!`);
+      if (!db) renderSquad();
+    };
+
+    window.sendCheer = (targetName) => {
+      fireConfetti();
+      postActivity(`${state.name} cheered on ${targetName}! Keep glowing ✨`);
+      showToast(`Cheered on ${targetName}!`);
+      if (!db) renderSquad();
+    };
+
+    // ==================== PROGRESS & TRENDS ====================
+    window.setChartMode = (mode) => {
+      chartMode = mode;
+      document.getElementById('toggle-habits-chart').className = mode === 'habits'
+        ? 'px-2.5 py-1 rounded-md bg-berry text-cream' : 'px-2.5 py-1 rounded-md text-espresso/70';
+      document.getElementById('toggle-metric-chart').className = mode === 'metric'
+        ? 'px-2.5 py-1 rounded-md bg-berry text-cream' : 'px-2.5 py-1 rounded-md text-espresso/70';
+      renderProgress();
+    };
+
+    function renderProgress() {
+      const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const thisWeek = [];
+      const lastWeek = [];
+
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d1 = new Date(now);
+        d1.setDate(now.getDate() - i);
+        const r1 = state.history[d1.toISOString().slice(0, 10)];
+
+        const d2 = new Date(now);
+        d2.setDate(now.getDate() - i - 7);
+        const r2 = state.history[d2.toISOString().slice(0, 10)];
+
+        if (chartMode === 'habits') {
+          thisWeek.push(r1 && r1.total ? Math.round((r1.completed.length / r1.total) * 100) : 0);
+          lastWeek.push(r2 && r2.total ? Math.round((r2.completed.length / r2.total) * 100) : 0);
+        } else {
+          thisWeek.push(r1 && r1.metric ? r1.metric : null);
+          lastWeek.push(r2 && r2.metric ? r2.metric : null);
+        }
+      }
+
+      const validThisWeek = thisWeek.filter(v => v !== null);
+      const avg = validThisWeek.length ? Math.round(validThisWeek.reduce((a, b) => a + b, 0) / validThisWeek.length) : 0;
+      document.getElementById('stat-this-week').textContent = chartMode === 'habits' ? `${avg}%` : `${avg}`;
+      document.getElementById('stat-best-streak').textContent = state.bestStreak;
+      document.getElementById('chart-caption').textContent = chartMode === 'habits'
+        ? "This week's habit consistency (burgundy) vs. last week (champagne dashed)."
+        : "Your logged daily metric (steps/weight) across this week vs. last week.";
+
+      const ctx = document.getElementById('momentum-chart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "This Week",
+              data: thisWeek,
+              borderColor: "#7A1C33",
+              backgroundColor: "rgba(122, 28, 51, 0.12)",
+              fill: true,
+              tension: 0.35,
+              pointRadius: 4,
+              pointBackgroundColor: "#7A1C33"
+            },
+            {
+              label: "Last Week",
+              data: lastWeek,
+              borderColor: "#D4A373",
+              borderDash: [5, 5],
+              fill: false,
+              tension: 0.35,
+              pointRadius: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            y: { beginAtZero: chartMode === 'habits', suggestedMax: chartMode === 'habits' ? 100 : undefined, grid: { color: 'rgba(0,0,0,0.05)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // ==================== SETTINGS ====================
+    function renderSettings() {
+      document.getElementById('set-name').value = state.name;
+      document.getElementById('set-goal').value = state.goal;
+      document.getElementById('set-mantra').value = state.customMantra || DEFAULT_MANTRAS[state.mantraIndex % DEFAULT_MANTRAS.length];
+
+      const list = document.getElementById('settings-habits-list');
+      list.innerHTML = '';
+      state.habits.forEach((h, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-champagne/50 text-sm';
+        row.innerHTML = `<span>${h}</span><button onclick="removeHabit(${i})" class="text-berry text-xs font-bold">✕</button>`;
+        list.appendChild(row);
+      });
+    }
+
+    window.addHabitFromSettings = () => {
+      const inp = document.getElementById('set-new-habit');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.habits.push(val);
+      inp.value = '';
+      saveState();
+      renderSettings();
+    };
+
+    window.removeHabit = (idx) => {
+      state.habits.splice(idx, 1);
+      saveState();
+      renderSettings();
+    };
+
+    window.saveSettings = () => {
+      state.name = document.getElementById('set-name').value.trim() || state.name;
+      state.goal = document.getElementById('set-goal').value.trim() || state.goal;
+      state.customMantra = document.getElementById('set-mantra').value.trim();
+      saveState();
+      showToast("Settings saved ✨");
+    };
+
+    window.resetApp = () => {
+      if (confirm("Reset all habits and progress on this phone?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    };
+
+    init();
+  </script>
+</body>
+</html> 
